@@ -1,5 +1,6 @@
 package com.backtoyou.service;
 
+import com.backtoyou.model.dto.ReportSearchRequest;
 import com.backtoyou.model.dto.UpdateReportRequest;
 import com.backtoyou.model.exception.ForbiddenException;
 import com.backtoyou.model.exception.ResourceNotFoundException;
@@ -12,10 +13,12 @@ import com.backtoyou.model.dto.ReportResponse;
 import com.backtoyou.repository.CategoryRepository;
 import com.backtoyou.repository.ReportRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import com.backtoyou.repository.specification.ReportSpecifications;
 
 @Service
 @RequiredArgsConstructor
@@ -51,9 +54,15 @@ public class ReportService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ReportResponse> findAll(Pageable pageable) {
-        return reportRepository.findByStatus(ReportStatus.ACTIVE, pageable)
-                .map(ReportResponse::from);
+    public Page<ReportResponse> search(ReportSearchRequest filter, Pageable pageable) {
+        ReportStatus status = filter.status() != null ? filter.status() : ReportStatus.ACTIVE;
+
+        if (status == ReportStatus.REMOVED) {
+            throw new ForbiddenException("Removed reports are not publicly available");
+        }
+
+        Specification<Report> spec = ReportSpecifications.fromFilter(filter, status);
+        return reportRepository.findAll(spec, pageable).map(ReportResponse::from);
     }
 
     @Transactional

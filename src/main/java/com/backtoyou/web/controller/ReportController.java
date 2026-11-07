@@ -3,6 +3,7 @@ package com.backtoyou.web.controller;
 import com.backtoyou.model.domain.User;
 import com.backtoyou.model.dto.CreateReportRequest;
 import com.backtoyou.model.dto.ReportResponse;
+import com.backtoyou.model.dto.ReportSearchRequest;
 import com.backtoyou.model.dto.UpdateReportRequest;
 import com.backtoyou.service.ReportService;
 import jakarta.validation.Valid;
@@ -37,8 +38,8 @@ public class ReportController {
     }
 
     @GetMapping
-    public Page<ReportResponse> getAll(@PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        return reportService.findAll(pageable);
+    public Page<ReportResponse> search(ReportSearchRequest filter, @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        return reportService.search(filter, pageable);
     }
 
     @PutMapping("/{id}")
