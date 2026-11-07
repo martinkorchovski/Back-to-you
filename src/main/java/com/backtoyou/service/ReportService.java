@@ -1,0 +1,92 @@
+package com.backtoyou.service;
+
+import com.backtoyou.model.dto.UpdateReportRequest;
+import com.backtoyou.model.exception.ForbiddenException;
+import com.backtoyou.model.exception.ResourceNotFoundException;
+import com.backtoyou.model.domain.Category;
+import com.backtoyou.model.domain.Report;
+import com.backtoyou.model.domain.ReportStatus;
+import com.backtoyou.model.domain.User;
+import com.backtoyou.model.dto.CreateReportRequest;
+import com.backtoyou.model.dto.ReportResponse;
+import com.backtoyou.repository.CategoryRepository;
+import com.backtoyou.repository.ReportRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+@Service
+@RequiredArgsConstructor
+public class ReportService {
+    private final ReportRepository reportRepository;
+    private final CategoryRepository categoryRepository;
+
+    @Transactional
+    public ReportResponse create(CreateReportRequest request, User user) {
+        Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + request.categoryId()));
+
+        Report report = new Report();
+        report.setType(request.type());
+        report.setTitle(request.title().trim());
+        report.setDescription(request.description().trim());
+        report.setCategory(category);
+        report.setCity(request.city().trim());
+        report.setLocation(request.location().trim());
+        report.setEventDate(request.eventDate());
+        report.setStatus(ReportStatus.ACTIVE);
+        report.setUser(user);
+
+        Report saved = reportRepository.save(report);
+        return ReportResponse.from(saved);
+    }
+
+    @Transactional(readOnly = true)
+    public ReportResponse findById(Long id) {
+        Report report = reportRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Report not found: " + id));
+        return ReportResponse.from(report);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ReportResponse> findAll(Pageable pageable) {
+        return reportRepository.findByStatus(ReportStatus.ACTIVE, pageable)
+                .map(ReportResponse::from);
+    }
+
+    @Transactional
+    public ReportResponse update(Long id, UpdateReportRequest request, User user) {
+        Report report = getOwnedReport(id, user);
+
+        Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found: " + request.categoryId()));
+
+        report.setTitle(request.title().trim());
+        report.setDescription(request.description().trim());
+        report.setCategory(category);
+        report.setCity(request.city().trim());
+        report.setLocation(request.location().trim());
+        report.setEventDate(request.eventDate());
+
+        Report saved = reportRepository.saveAndFlush(report);
+        return ReportResponse.from(saved);
+    }
+
+    @Transactional
+    public void delete(Long id, User user) {
+        Report report = getOwnedReport(id, user);
+        reportRepository.delete(report);
+    }
+
+    private Report getOwnedReport(Long id, User user) {
+        Report report = reportRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Report not found: " + id));
+
+        if (!report.getUser().getId().equals(user.getId())) {
+            throw new ForbiddenException("You can only modify your own reports");
+        }
+        return report;
+    }
+}
