@@ -6,5 +6,6 @@ public enum NotificationType {
     CLAIM_REJECTED,
     CLAIM_COMPLETED,
     NEW_MESSAGE,
-    POTENTIAL_MATCH
+    POTENTIAL_MATCH,
+    REPORT_REMOVED
 }

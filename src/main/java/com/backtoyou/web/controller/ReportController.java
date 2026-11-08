@@ -33,8 +33,8 @@ public class ReportController {
     }
 
     @GetMapping("/{id}")
-    public ReportResponse getById(@PathVariable Long id) {
-        return reportService.findById(id);
+    public ReportResponse getById(@PathVariable Long id, @AuthenticationPrincipal User user) {
+        return reportService.findById(id, user);
     }
 
     @GetMapping

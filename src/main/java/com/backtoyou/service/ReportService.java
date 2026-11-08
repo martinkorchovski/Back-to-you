@@ -1,13 +1,10 @@
 package com.backtoyou.service;
 
+import com.backtoyou.model.domain.*;
 import com.backtoyou.model.dto.ReportSearchRequest;
 import com.backtoyou.model.dto.UpdateReportRequest;
 import com.backtoyou.model.exception.ForbiddenException;
 import com.backtoyou.model.exception.ResourceNotFoundException;
-import com.backtoyou.model.domain.Category;
-import com.backtoyou.model.domain.Report;
-import com.backtoyou.model.domain.ReportStatus;
-import com.backtoyou.model.domain.User;
 import com.backtoyou.model.dto.CreateReportRequest;
 import com.backtoyou.model.dto.ReportResponse;
 import com.backtoyou.repository.CategoryRepository;
@@ -47,10 +44,22 @@ public class ReportService {
     }
 
     @Transactional(readOnly = true)
-    public ReportResponse findById(Long id) {
+    public ReportResponse findById(Long id, User viewer) {
         Report report = reportRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Report not found: " + id));
+
+        if (report.getStatus() == ReportStatus.REMOVED && !canSeeRemoved(report, viewer)) {
+            throw new ResourceNotFoundException("Report not found: " + id);
+        }
+
         return ReportResponse.from(report);
+    }
+
+    private boolean canSeeRemoved(Report report, User viewer) {
+        boolean isOwner = report.getUser().getId().equals(viewer.getId());
+        boolean isStaff = viewer.getRole() == Role.MODERATOR || viewer.getRole() == Role.ADMIN;
+
+        return isOwner || isStaff;
     }
 
     @Transactional(readOnly = true)
