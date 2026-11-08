@@ -35,4 +35,6 @@ public interface ReportRepository extends JpaRepository<Report, Long>, JpaSpecif
 
     @EntityGraph(attributePaths = {"category", "user"})
     Page<Report> findByUserId(Long userId, Pageable pageable);
+
+    boolean existsByCategoryId(Long categoryId);
 }
