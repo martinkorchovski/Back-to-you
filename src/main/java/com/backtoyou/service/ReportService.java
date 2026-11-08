@@ -8,7 +8,9 @@ import com.backtoyou.model.exception.ResourceNotFoundException;
 import com.backtoyou.model.dto.CreateReportRequest;
 import com.backtoyou.model.dto.ReportResponse;
 import com.backtoyou.repository.CategoryRepository;
+import com.backtoyou.repository.ReportImageRepository;
 import com.backtoyou.repository.ReportRepository;
+import com.backtoyou.service.storage.ImageStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -17,12 +19,16 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import com.backtoyou.repository.specification.ReportSpecifications;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class ReportService {
     private final ReportRepository reportRepository;
     private final CategoryRepository categoryRepository;
     private final MatchDetectionService matchDetectionService;
+    private final ReportImageRepository imageRepository;
+    private final ImageStorageService imageStorage;
 
     @Transactional
     public ReportResponse create(CreateReportRequest request, User user) {
@@ -97,7 +103,13 @@ public class ReportService {
     @Transactional
     public void delete(Long id, User user) {
         Report report = getOwnedReport(id, user);
+
+        List<String> fileNames = imageRepository.findByReportIdOrderByCreatedAtAsc(id).stream()
+                .map(ReportImage::getFileName)
+                .toList();
+
         reportRepository.delete(report);
+        imageStorage.deleteAfterCommit(fileNames);
     }
 
     private Report getOwnedReport(Long id, User user) {

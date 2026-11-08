@@ -1,6 +1,7 @@
 package com.backtoyou.service.storage;
 
 import com.backtoyou.model.exception.InvalidFileException;
+import org.springframework.core.io.Resource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -9,7 +10,13 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
+import com.backtoyou.model.exception.ResourceNotFoundException;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import java.util.Collection;
 
 @Service
 public class ImageStorageService {
@@ -91,5 +98,30 @@ public class ImageStorageService {
             case "image/png" -> "png";
             default -> "webp";
         };
+    }
+
+    public Resource load(String fileName) {
+        Path target = root.resolve(fileName).normalize();
+        if (!target.startsWith(root) || !Files.isRegularFile(target)) {
+            throw new ResourceNotFoundException("Image not found");
+        }
+        return new FileSystemResource(target);
+    }
+
+    public void deleteAfterCommit(Collection<String> fileNames) {
+        List<String> names = List.copyOf(fileNames);
+        if (names.isEmpty()) {
+            return;
+        }
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    names.forEach(ImageStorageService.this::delete);
+                }
+            });
+        } else {
+            names.forEach(this::delete);
+        }
     }
 }

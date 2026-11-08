@@ -1,6 +1,7 @@
 package com.backtoyou.repository;
 
 import com.backtoyou.model.domain.ReportImage;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
@@ -11,4 +12,7 @@ public interface ReportImageRepository extends JpaRepository<ReportImage, Long> 
     long countByReportId(Long reportId);
 
     Optional<ReportImage> findByIdAndReportId(Long id, Long reportId);
+
+    @EntityGraph(attributePaths = {"report"})
+    Optional<ReportImage> findByFileName(String fileName);
 }
