@@ -27,7 +27,8 @@ public class User {
 
     private String phoneNumber;
 
-    private String profilePictureUrl;
+    @Column(length = 100)
+    private String profilePictureFile;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

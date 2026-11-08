@@ -14,4 +14,6 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
 
     @Query("select u.role, count(u) from User u group by u.role")
     List<Object[]> countByRole();
+
+    boolean existsByProfilePictureFile(String fileName);
 }

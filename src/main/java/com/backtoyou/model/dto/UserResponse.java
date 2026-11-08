@@ -16,12 +16,14 @@ public record UserResponse(
 ) {
 
     public static UserResponse from(User user) {
+        String pictureUrl = user.getProfilePictureFile() == null ? null : "/api/avatars/" + user.getProfilePictureFile();
+
         return new UserResponse(
                 user.getId(),
                 user.getFullName(),
                 user.getEmail(),
                 user.getPhoneNumber(),
-                user.getProfilePictureUrl(),
+                pictureUrl,
                 user.getRole(),
                 user.getCreatedAt()
         );
