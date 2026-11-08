@@ -22,6 +22,7 @@ import com.backtoyou.repository.specification.ReportSpecifications;
 public class ReportService {
     private final ReportRepository reportRepository;
     private final CategoryRepository categoryRepository;
+    private final MatchDetectionService matchDetectionService;
 
     @Transactional
     public ReportResponse create(CreateReportRequest request, User user) {
@@ -40,6 +41,7 @@ public class ReportService {
         report.setUser(user);
 
         Report saved = reportRepository.save(report);
+        matchDetectionService.detectFor(saved);
         return ReportResponse.from(saved);
     }
 
