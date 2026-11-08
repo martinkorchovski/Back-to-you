@@ -32,4 +32,7 @@ public interface ReportRepository extends JpaRepository<Report, Long>, JpaSpecif
                                 @Param("userId") Long userId,
                                 @Param("dateFrom") LocalDate dateFrom,
                                 @Param("dateTo") LocalDate dateTo);
+
+    @EntityGraph(attributePaths = {"category", "user"})
+    Page<Report> findByUserId(Long userId, Pageable pageable);
 }

@@ -61,4 +61,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleBusinessRule(BusinessRuleException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), null);
     }
+
+    @ExceptionHandler(InvalidPasswordException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidPassword(InvalidPasswordException ex) {
+        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), null);
+    }
 }
