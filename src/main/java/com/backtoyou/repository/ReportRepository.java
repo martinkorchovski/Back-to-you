@@ -37,4 +37,10 @@ public interface ReportRepository extends JpaRepository<Report, Long>, JpaSpecif
     Page<Report> findByUserId(Long userId, Pageable pageable);
 
     boolean existsByCategoryId(Long categoryId);
+
+    @Query("select r.type, count(r) from Report r group by r.type")
+    List<Object[]> countByType();
+
+    @Query("select r.status, count(r) from Report r group by r.status")
+    List<Object[]> countByStatus();
 }

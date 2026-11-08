@@ -25,4 +25,7 @@ public interface ClaimRepository extends JpaRepository<Claim, Long> {
     @EntityGraph(attributePaths = {"report", "report.user", "claimant"})
     @Query("select c from Claim c where c.claimant.id = :userId or c.report.user.id = :userId")
     List<Claim> findAllByParticipant(@Param("userId") Long userId);
+
+    @Query("select c.status, count(c) from Claim c group by c.status")
+    List<Object[]> countByStatus();
 }

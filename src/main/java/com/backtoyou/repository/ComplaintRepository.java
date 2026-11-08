@@ -15,4 +15,6 @@ public interface ComplaintRepository extends JpaRepository<Complaint, Long> {
     Page<Complaint> findByStatus(ComplaintStatus status, Pageable pageable);
 
     List<Complaint> findByReportIdAndStatus(Long reportId, ComplaintStatus status);
+
+    long countByStatus(ComplaintStatus status);
 }
