@@ -2,6 +2,7 @@ package com.backtoyou.service;
 
 import com.backtoyou.model.domain.Claim;
 import com.backtoyou.model.domain.ClaimStatus;
+import com.backtoyou.model.domain.NotificationType;
 import com.backtoyou.model.domain.Report;
 import com.backtoyou.model.domain.ReportStatus;
 import com.backtoyou.model.domain.ReportType;
@@ -22,9 +23,9 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ClaimService {
-
     private final ClaimRepository claimRepository;
     private final ReportRepository reportRepository;
+    private final NotificationService notificationService;
 
     @Transactional
     public ClaimResponse create(Long reportId, CreateClaimRequest request, User claimant) {
@@ -54,7 +55,16 @@ public class ClaimService {
         claim.setPrivateProof(request.privateProof().trim());
         claim.setStatus(ClaimStatus.PENDING);
 
-        return ClaimResponse.from(claimRepository.save(claim));
+        Claim saved = claimRepository.save(claim);
+
+        notificationService.notify(
+                report.getUser(),
+                NotificationType.CLAIM_RECEIVED,
+                claimant.getFullName() + " sent a claim for \"" + report.getTitle() + "\"",
+                report.getId(),
+                saved.getId());
+
+        return ClaimResponse.from(saved);
     }
 
     @Transactional(readOnly = true)
@@ -81,7 +91,10 @@ public class ClaimService {
         }
 
         claim.setStatus(ClaimStatus.ACCEPTED);
-        return ClaimResponse.from(claimRepository.saveAndFlush(claim));
+        Claim saved = claimRepository.saveAndFlush(claim);
+
+        notifyClaimant(saved, NotificationType.CLAIM_ACCEPTED, "was accepted");
+        return ClaimResponse.from(saved);
     }
 
     @Transactional
@@ -90,7 +103,10 @@ public class ClaimService {
         requireStatus(claim, ClaimStatus.PENDING);
 
         claim.setStatus(ClaimStatus.REJECTED);
-        return ClaimResponse.from(claimRepository.saveAndFlush(claim));
+        Claim saved = claimRepository.saveAndFlush(claim);
+
+        notifyClaimant(saved, NotificationType.CLAIM_REJECTED, "was rejected");
+        return ClaimResponse.from(saved);
     }
 
     @Transactional
@@ -103,9 +119,23 @@ public class ClaimService {
         report.setStatus(ReportStatus.RESOLVED);
 
         List<Claim> others = claimRepository.findByReportIdAndStatus(report.getId(), ClaimStatus.PENDING);
-        others.forEach(other -> other.setStatus(ClaimStatus.REJECTED));
+        for (Claim other : others) {
+            other.setStatus(ClaimStatus.REJECTED);
+            notifyClaimant(other, NotificationType.CLAIM_REJECTED, "was rejected because the item was returned to someone else");
+        }
 
-        return ClaimResponse.from(claimRepository.saveAndFlush(claim));
+        Claim saved = claimRepository.saveAndFlush(claim);
+        notifyClaimant(saved, NotificationType.CLAIM_COMPLETED, "was marked as completed");
+        return ClaimResponse.from(saved);
+    }
+
+    private void notifyClaimant(Claim claim, NotificationType type, String outcome) {
+        notificationService.notify(
+                claim.getClaimant(),
+                type,
+                "Your claim for \"" + claim.getReport().getTitle() + "\" " + outcome,
+                claim.getReport().getId(),
+                claim.getId());
     }
 
     private Claim getClaimForReportOwner(Long claimId, User user) {

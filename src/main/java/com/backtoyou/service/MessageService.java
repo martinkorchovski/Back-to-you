@@ -1,9 +1,6 @@
 package com.backtoyou.service;
 
-import com.backtoyou.model.domain.Claim;
-import com.backtoyou.model.domain.ClaimStatus;
-import com.backtoyou.model.domain.Message;
-import com.backtoyou.model.domain.User;
+import com.backtoyou.model.domain.*;
 import com.backtoyou.model.dto.CreateMessageRequest;
 import com.backtoyou.model.dto.MessageResponse;
 import com.backtoyou.model.exception.BusinessRuleException;
@@ -22,6 +19,7 @@ import java.util.List;
 public class MessageService {
     private final MessageRepository messageRepository;
     private final ClaimRepository claimRepository;
+    private final NotificationService notificationService;
 
     @Transactional
     public MessageResponse send(Long claimId, CreateMessageRequest request, User sender) {
@@ -36,7 +34,20 @@ public class MessageService {
         message.setSender(sender);
         message.setContent(request.content().trim());
 
-        return MessageResponse.from(messageRepository.save(message));
+        Message saved = messageRepository.save(message);
+
+        User recipient = claim.getClaimant().getId().equals(sender.getId())
+                ? claim.getReport().getUser()
+                : claim.getClaimant();
+
+        notificationService.notify(
+                recipient,
+                NotificationType.NEW_MESSAGE,
+                sender.getFullName() + " sent you a message about \"" + claim.getReport().getTitle() + "\"",
+                claim.getReport().getId(),
+                claim.getId());
+
+        return MessageResponse.from(saved);
     }
 
     @Transactional
