@@ -9,7 +9,7 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.backtoyou</groupId>
-    <artifactId>back-to-you</artifactId>
+    <artifactId>back-to-you-backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>back-to-you</name>
     <description>back-to-you</description>
