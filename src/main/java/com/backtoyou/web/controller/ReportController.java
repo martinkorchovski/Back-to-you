@@ -1,10 +1,7 @@
 package com.backtoyou.web.controller;
 
 import com.backtoyou.model.domain.User;
-import com.backtoyou.model.dto.CreateReportRequest;
-import com.backtoyou.model.dto.ReportResponse;
-import com.backtoyou.model.dto.ReportSearchRequest;
-import com.backtoyou.model.dto.UpdateReportRequest;
+import com.backtoyou.model.dto.*;
 import com.backtoyou.service.ReportService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -52,5 +49,10 @@ public class ReportController {
         reportService.delete(id, user);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/status")
+    public ReportResponse changeStatus(@PathVariable Long id, @Valid @RequestBody ChangeReportStatusRequest request, @AuthenticationPrincipal User user) {
+        return reportService.changeStatus(id, request.status(), user);
     }
 }

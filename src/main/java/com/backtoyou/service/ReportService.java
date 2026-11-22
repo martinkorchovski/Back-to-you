@@ -3,11 +3,13 @@ package com.backtoyou.service;
 import com.backtoyou.model.domain.*;
 import com.backtoyou.model.dto.ReportSearchRequest;
 import com.backtoyou.model.dto.UpdateReportRequest;
+import com.backtoyou.model.exception.BusinessRuleException;
 import com.backtoyou.model.exception.ForbiddenException;
 import com.backtoyou.model.exception.ResourceNotFoundException;
 import com.backtoyou.model.dto.CreateReportRequest;
 import com.backtoyou.model.dto.ReportResponse;
 import com.backtoyou.repository.CategoryRepository;
+import com.backtoyou.repository.ClaimRepository;
 import com.backtoyou.repository.ReportImageRepository;
 import com.backtoyou.repository.ReportRepository;
 import com.backtoyou.service.storage.ImageStorageService;
@@ -18,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import com.backtoyou.repository.specification.ReportSpecifications;
-
 import java.util.List;
 
 @Service
@@ -29,6 +30,8 @@ public class ReportService {
     private final MatchDetectionService matchDetectionService;
     private final ReportImageRepository imageRepository;
     private final ImageStorageService imageStorage;
+    private final ClaimRepository claimRepository;
+    private final NotificationService notificationService;
 
     @Transactional
     public ReportResponse create(CreateReportRequest request, User user) {
@@ -120,5 +123,45 @@ public class ReportService {
             throw new ForbiddenException("You can only modify your own reports");
         }
         return report;
+    }
+
+    @Transactional
+    public ReportResponse changeStatus(Long id, ReportStatus newStatus, User user) {
+        Report report = getOwnedReport(id, user);
+
+        if (report.getStatus() == ReportStatus.REMOVED) {
+            throw new BusinessRuleException("This report has been removed by a moderator");
+        }
+        if (newStatus == ReportStatus.REMOVED) {
+            throw new BusinessRuleException("Only moderators can remove reports");
+        }
+        if (report.getStatus() == newStatus) {
+            return ReportResponse.from(report);
+        }
+
+        if (newStatus == ReportStatus.RESOLVED) {
+            if (claimRepository.existsByReportIdAndStatus(id, ClaimStatus.ACCEPTED)) {
+                throw new BusinessRuleException(
+                        "There is an accepted claim. Complete it instead of closing the report manually");
+            }
+
+            for (Claim pending : claimRepository.findByReportIdAndStatus(id, ClaimStatus.PENDING)) {
+                pending.setStatus(ClaimStatus.REJECTED);
+                notificationService.notify(
+                        pending.getClaimant(),
+                        NotificationType.CLAIM_REJECTED,
+                        "Your claim for \"" + report.getTitle() + "\" was rejected because the report was closed",
+                        report.getId(),
+                        pending.getId());
+            }
+        } else {
+            if (claimRepository.existsByReportIdAndStatus(id, ClaimStatus.COMPLETED)) {
+                throw new BusinessRuleException(
+                        "This report was resolved through a completed claim and cannot be reopened");
+            }
+        }
+
+        report.setStatus(newStatus);
+        return ReportResponse.from(reportRepository.saveAndFlush(report));
     }
 }
