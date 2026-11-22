@@ -28,6 +28,7 @@ public class JwtService {
         return Jwts.builder()
                 .subject(user.getEmail())
                 .claim("role", user.getRole().name())
+                .claim("tv", user.getTokenVersion())
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + expirationMs))
                 .signWith(key)
@@ -53,5 +54,10 @@ public class JwtService {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+
+    public int extractTokenVersion(String token) {
+        Integer version = parseClaims(token).get("tv", Integer.class);
+        return version == null ? 0 : version;
     }
 }

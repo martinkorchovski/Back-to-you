@@ -37,6 +37,9 @@ public class User {
     @Column(nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(nullable = false)
+    private int tokenVersion = 0;
+
     @PrePersist
     void onCreate() {
         this.createdAt = Instant.now();

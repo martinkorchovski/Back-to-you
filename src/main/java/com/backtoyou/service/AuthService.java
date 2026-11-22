@@ -8,6 +8,7 @@ import com.backtoyou.model.dto.LoginResponse;
 import com.backtoyou.model.dto.LoginRequest;
 import com.backtoyou.model.dto.RegisterRequest;
 import com.backtoyou.model.dto.UserResponse;
+import com.backtoyou.model.exception.ResourceNotFoundException;
 import com.backtoyou.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -53,5 +54,12 @@ public class AuthService {
 
         String token = jwtService.generateToken(user);
         return new LoginResponse(token, UserResponse.from(user));
+    }
+
+    @Transactional
+    public void logout(User principal) {
+        User user = userRepository.findById(principal.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + principal.getId()));
+        user.setTokenVersion(user.getTokenVersion() + 1);
     }
 }
