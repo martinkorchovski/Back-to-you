@@ -6,7 +6,9 @@ import './index.css'
 import App from './App.tsx'
 import AuthProvider from './context/AuthProvider.tsx'
 
-const queryClient = new QueryClient()
+const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+})
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>

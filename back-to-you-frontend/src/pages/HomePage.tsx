@@ -1,3 +1,5 @@
+import { Link } from 'react-router'
+
 export default function HomePage() {
     return (
         <div>
@@ -5,6 +7,12 @@ export default function HomePage() {
             <p className="mt-2 text-slate-600">
                 BackToYou helps people get their belongings back.
             </p>
+            <Link
+                to="/reports"
+                className="mt-6 inline-block rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700"
+            >
+                Browse reports
+            </Link>
         </div>
     )
 }

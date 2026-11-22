@@ -1,5 +1,5 @@
 import { useState, type SyntheticEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { ApiError } from '../api/client'
 import FormField from '../components/FormField'
 import { useAuth } from '../context/useAuth'
@@ -12,6 +12,8 @@ export default function LoginPage() {
     const [password, setPassword] = useState('')
     const [error, setError] = useState<string | null>(null)
     const [submitting, setSubmitting] = useState(false)
+    const location = useLocation()
+    const from = (location.state as { from?: { pathname: string; search: string } } | null)?.from
 
     async function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -19,7 +21,7 @@ export default function LoginPage() {
         setSubmitting(true)
         try {
             await login({ email, password })
-            navigate('/')
+            navigate(from ? from.pathname + from.search : '/')
         } catch (e) {
             setError(e instanceof ApiError ? e.message : 'Something went wrong. Please try again.')
         } finally {
