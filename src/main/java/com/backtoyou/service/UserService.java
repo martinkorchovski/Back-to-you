@@ -22,6 +22,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final ReportRepository reportRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ReportMapper reportMapper;
 
     @Transactional
     public UserResponse updateProfile(User principal, UpdateProfileRequest request) {
@@ -49,8 +50,7 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public Page<ReportResponse> findMyReports(User principal, Pageable pageable) {
-        return reportRepository.findByUserId(principal.getId(), pageable)
-                .map(ReportResponse::from);
+        return reportMapper.toPage(reportRepository.findByUserId(principal.getId(), pageable));
     }
 
     private User loadUser(User principal) {

@@ -32,6 +32,7 @@ public class ReportService {
     private final ImageStorageService imageStorage;
     private final ClaimRepository claimRepository;
     private final NotificationService notificationService;
+    private final ReportMapper reportMapper;
 
     @Transactional
     public ReportResponse create(CreateReportRequest request, User user) {
@@ -51,7 +52,7 @@ public class ReportService {
 
         Report saved = reportRepository.save(report);
         matchDetectionService.detectFor(saved);
-        return ReportResponse.from(saved);
+        return reportMapper.toResponse(saved);
     }
 
     @Transactional(readOnly = true)
@@ -63,7 +64,7 @@ public class ReportService {
             throw new ResourceNotFoundException("Report not found: " + id);
         }
 
-        return ReportResponse.from(report);
+        return reportMapper.toResponse(report);
     }
 
     private boolean canSeeRemoved(Report report, User viewer) {
@@ -82,7 +83,7 @@ public class ReportService {
         }
 
         Specification<Report> spec = ReportSpecifications.fromFilter(filter, status);
-        return reportRepository.findAll(spec, pageable).map(ReportResponse::from);
+        return reportMapper.toPage(reportRepository.findAll(spec, pageable));
     }
 
     @Transactional
@@ -100,7 +101,7 @@ public class ReportService {
         report.setEventDate(request.eventDate());
 
         Report saved = reportRepository.saveAndFlush(report);
-        return ReportResponse.from(saved);
+        return reportMapper.toResponse(saved);
     }
 
     @Transactional
@@ -136,7 +137,7 @@ public class ReportService {
             throw new BusinessRuleException("Only moderators can remove reports");
         }
         if (report.getStatus() == newStatus) {
-            return ReportResponse.from(report);
+            return reportMapper.toResponse(report);
         }
 
         if (newStatus == ReportStatus.RESOLVED) {
@@ -162,6 +163,6 @@ public class ReportService {
         }
 
         report.setStatus(newStatus);
-        return ReportResponse.from(reportRepository.saveAndFlush(report));
+        return reportMapper.toResponse(reportRepository.saveAndFlush(report));
     }
 }
