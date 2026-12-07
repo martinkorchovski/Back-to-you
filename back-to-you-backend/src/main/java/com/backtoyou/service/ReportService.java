@@ -76,7 +76,11 @@ public class ReportService {
 
     @Transactional(readOnly = true)
     public Page<ReportResponse> search(ReportSearchRequest filter, Pageable pageable) {
-        ReportStatus status = filter.status() != null ? filter.status() : ReportStatus.ACTIVE;
+        ReportStatus status = filter.status();
+
+        if (status == null && filter.userId() == null) {
+            status = ReportStatus.ACTIVE;
+        }
 
         if (status == ReportStatus.REMOVED) {
             throw new ForbiddenException("Removed reports are not publicly available");

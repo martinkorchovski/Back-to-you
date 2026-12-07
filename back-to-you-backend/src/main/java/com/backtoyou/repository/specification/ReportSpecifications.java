@@ -17,7 +17,15 @@ public final class ReportSpecifications {
     public static Specification<Report> fromFilter(ReportSearchRequest filter, ReportStatus status) {
         List<Specification<Report>> specs = new ArrayList<>();
 
-        specs.add((root, query, cb) -> cb.equal(root.get("status"), status));
+        if (status != null) {
+            specs.add((root, query, cb) -> cb.equal(root.get("status"), status));
+        } else {
+            specs.add((root, query, cb) -> cb.notEqual(root.get("status"), ReportStatus.REMOVED));
+        }
+
+        if (filter.userId() != null) {
+            specs.add((root, query, cb) -> cb.equal(root.get("user").get("id"), filter.userId()));
+        }
 
         if (filter.type() != null) {
             specs.add((root, query, cb) -> cb.equal(root.get("type"), filter.type()));

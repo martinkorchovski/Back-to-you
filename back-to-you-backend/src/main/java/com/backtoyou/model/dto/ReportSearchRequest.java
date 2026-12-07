@@ -12,6 +12,7 @@ public record ReportSearchRequest(
         String keyword,
         ReportStatus status,
         @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
-        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo,
+        Long userId
 ) {
 }
