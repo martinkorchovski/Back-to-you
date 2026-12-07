@@ -1,4 +1,7 @@
 export type Role = 'USER' | 'MODERATOR' | 'ADMIN'
+export type ReportType = 'LOST' | 'FOUND'
+export type ReportStatus = 'ACTIVE' | 'RESOLVED' | 'REMOVED'
+export type ClaimStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'COMPLETED'
 
 export interface User {
     id: number
@@ -27,8 +30,18 @@ export interface LoginResponse {
     user: User
 }
 
-export type ReportType = 'LOST' | 'FOUND'
-export type ReportStatus = 'ACTIVE' | 'RESOLVED' | 'REMOVED'
+export interface Claim {
+    id: number
+    reportId: number
+    reportTitle: string
+    claimantId: number
+    claimantFullName: string
+    message: string
+    privateProof: string
+    status: ClaimStatus
+    createdAt: string
+    updatedAt: string
+}
 
 export interface Category {
     id: number
@@ -62,4 +75,23 @@ export interface Page<T> {
     size: number
     first: boolean
     last: boolean
+}
+
+export interface ReportImage {
+    id: number
+    url: string
+}
+
+export interface MatchScore {
+    total: number
+}
+
+export interface Match {
+    report: Report
+    score: MatchScore
+}
+
+export interface CreateClaimPayload {
+    message: string
+    privateProof: string
 }
