@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
     --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
     --font-display: "Fraunces", Georgia, serif;
@@ -29,4 +31,63 @@
     h3 {
         @apply font-display tracking-tight;
     }
+}
+
+.dark {
+    color-scheme: dark;
+    --color-cream: #0e1618;
+    --color-ink: #e4ecee;
+    --color-brand-50: #12302b;
+    --color-brand-100: #17403a;
+    --color-brand-200: #1f5a50;
+    --color-sun-100: #3a2f10;
+}
+
+.dark .bg-white {
+    background-color: #172125;
+}
+
+.dark .border-black\/5,
+.dark .border-black\/10 {
+    border-color: rgb(255 255 255 / 0.1);
+}
+.dark .ring-black\/5,
+.dark .ring-black\/10 {
+    --tw-ring-color: rgb(255 255 255 / 0.1);
+}
+
+.dark .text-brand-900 {
+    color: #d9f3ee;
+}
+.dark .text-brand-700 {
+    color: #6fdcc6;
+}
+.dark .text-brand-600 {
+    color: #3ec3a8;
+}
+
+.dark .bg-sun-500,
+.dark .bg-sun-400 {
+    color: #0c3b34;
+}
+
+.dark .bg-red-50 {
+    background-color: rgb(127 29 29 / 0.35);
+}
+.dark .text-red-600,
+.dark .text-red-700 {
+    color: #fca5a5;
+}
+.dark .border-red-200 {
+    border-color: rgb(248 113 113 / 0.4);
+}
+
+.dark [class*="text-slate-"] {
+    color: #a9b7ba;
+}
+.dark [class*="border-slate-"] {
+    border-color: rgb(255 255 255 / 0.12);
+}
+.dark [class*="bg-slate-"] {
+    background-color: #1d292d;
 }

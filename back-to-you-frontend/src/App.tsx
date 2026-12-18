@@ -10,6 +10,7 @@ import CreateReportPage from './pages/CreateReportPage'
 import ReportDetailPage from './pages/ReportDetailPage'
 import EditReportPage from './pages/EditReportPage'
 import ClaimsPage from './pages/ClaimsPage'
+import HelpPage from './pages/HelpPage'
 
 export default function App() {
     return (
@@ -18,6 +19,7 @@ export default function App() {
                 <Route path="/" element={<HomePage/>}/>
                 <Route path="/login" element={<LoginPage/>}/>
                 <Route path="/register" element={<RegisterPage/>}/>
+                <Route path="/help" element={<HelpPage/>}/>
 
                 <Route element={<ProtectedRoute/>}>
                     <Route path="/reports" element={<ReportsPage/>}/>

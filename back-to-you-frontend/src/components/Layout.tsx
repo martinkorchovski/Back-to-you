@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../context/useAuth';
 import { claimsApi } from '../api/claims';
+import ThemeToggle from './ThemeToggle';
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
     `rounded-full px-4 py-2 text-sm font-medium transition ${
@@ -23,7 +24,7 @@ export default function Layout() {
     return (
         <div className="flex min-h-screen flex-col">
             <header className="sticky top-0 z-20 border-b border-black/5 bg-cream/80 backdrop-blur">
-                <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+                <div className="flex h-16 w-full items-center justify-between px-6 lg:px-10">
                     <Link to="/" className="flex items-center gap-2">
                         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
                             <svg
@@ -49,17 +50,25 @@ export default function Layout() {
                         <NavLink to="/reports" className={navLink}>
                             Reports
                         </NavLink>
+                        <NavLink to="/help" className={navLink}>
+                            Help
+                        </NavLink>
 
                         {user ? (
                             <>
                                 <NavLink to="/claims" className={navLink}>
                                     Claims
                                     {pendingCount > 0 && (
-                                        <span className="ml-1.5 rounded-full bg-sun-500 px-1.5 py-0.5 text-xs font-bold text-brand-900">{pendingCount}</span>
+                                        <span className="ml-1.5 rounded-full bg-sun-500 px-1.5 py-0.5 text-xs font-bold text-brand-900">
+                                            {pendingCount}
+                                        </span>
                                     )}
                                 </NavLink>
 
-                                <Link to="/reports/new" className="ml-2 rounded-full bg-sun-500 px-4 py-2 text-sm font-semibold text-brand-900 shadow-sm transition hover:bg-sun-400">
+                                <Link
+                                    to="/reports/new"
+                                    className="ml-2 rounded-full bg-sun-500 px-4 py-2 text-sm font-semibold text-brand-900 shadow-sm transition hover:bg-sun-400"
+                                >
                                     + New report
                                 </Link>
 
@@ -72,7 +81,12 @@ export default function Layout() {
                                     </span>
                                 </div>
 
-                                <button onClick={logout} className="rounded-full border border-brand-600/30 px-4 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-50">
+                                <ThemeToggle />
+
+                                <button
+                                    onClick={logout}
+                                    className="rounded-full border border-brand-600/30 px-4 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
+                                >
                                     Logout
                                 </button>
                             </>
@@ -81,16 +95,20 @@ export default function Layout() {
                                 <NavLink to="/login" className={navLink}>
                                     Login
                                 </NavLink>
-                                <Link to="/register" className="ml-2 rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700">
+                                <Link
+                                    to="/register"
+                                    className="ml-2 rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700"
+                                >
                                     Register
                                 </Link>
+                                <ThemeToggle />
                             </>
                         )}
                     </nav>
                 </div>
             </header>
 
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+            <main className="w-full flex-1 px-6 py-8 lg:px-10">
                 <Outlet />
             </main>
 
